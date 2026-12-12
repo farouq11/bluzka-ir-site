@@ -270,7 +270,7 @@ function render(){
  document.getElementById('accountLabel').textContent=user?user.name:'حساب من';
 }
 function renderCatCircles(){
- const picks=[['تاپ بافت','assets/product-03.jpg'],['کاپشن','assets/product-01.jpg'],['دورس و هودی','assets/product-08.jpg'],['ست','assets/product-19.jpg'],['شومیز','assets/product-06.jpg']];
+ const picks=[['تاپ بافت','assets/product-03.jpg'],['کاپشن','assets/product-32.jpg'],['دورس و هودی','assets/product-33.jpg'],['ست','assets/product-23.jpg'],['شلوار','assets/product-35.jpg']];
  document.getElementById('catCircles').innerHTML=picks.map(([c,img])=>
   `<button class="cat" onclick="setCat('${c}');document.getElementById('shop').scrollIntoView({behavior:'smooth'})"><img src="${img}" alt="${c}">${c}</button>`).join('');
 }
