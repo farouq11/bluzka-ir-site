@@ -368,7 +368,8 @@ async function initClerk(){
  try{
   for(let i=0;i<100&&!window.Clerk;i++)await new Promise(r=>setTimeout(r,100));
   if(!window.Clerk)throw new Error('clerk script not loaded');
-  await Clerk.load();
+  await new Promise((resolve,reject)=>{const sc=document.createElement('script');sc.src='https://topical-macaque-1697.clerk.accounts.dev/npm/@clerk/ui@1/dist/ui.browser.js';sc.async=true;sc.crossOrigin='anonymous';sc.onload=resolve;sc.onerror=()=>reject(new Error('clerk ui not loaded'));document.head.appendChild(sc)});
+  await Clerk.load({ui:{ClerkUI:window.__internal_ClerkUICtor}});
   clerkReady=true;
   Clerk.addListener(syncClerkUser);
   syncClerkUser();
