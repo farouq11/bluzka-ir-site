@@ -13,4 +13,4 @@ Allow: /
 User-agent: YisouSpider
 Allow: /
 
-Sitemap: https://farouq11.github.io/bluzka-ir-site/sitemap.xml
+Sitemap: https://bluzka.pages.dev/sitemap.xml
