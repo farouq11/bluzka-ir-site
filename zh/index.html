@@ -79,6 +79,8 @@ header.compact .nav{padding:4px 0;font-size:13px}
 .b2b h2{margin:0 0 6px}.b2b p{margin:0;color:#ffe3ea}
 footer{background:#fffaf7;border-top:1px solid #f3d8de;margin-top:34px;padding:34px 0 20px;color:#6b4350}
 .footer-grid{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:28px}footer h4{color:#64152a;margin-top:0}footer a{display:block;margin:7px 0}
+.contact-chip{display:inline-block!important;background:linear-gradient(135deg,#8e1e3f,#c2436b);color:#fff!important;padding:9px 16px;border-radius:999px;font-weight:700;box-shadow:0 4px 14px rgba(142,30,63,.28);direction:ltr;text-align:center}
+.social-chip{display:inline-block!important;background:#fbe3ea;color:#64152a!important;padding:8px 14px;border-radius:999px;font-weight:600;border:1px solid #f3c3d2}
 .copy{border-top:1px solid #f3d8de;margin-top:24px;padding-top:16px;text-align:center;font-size:12.5px;color:#a98a94}
 .overlay{position:fixed;inset:0;background:rgba(43,10,18,.45);z-index:90;display:none}.overlay.open{display:block}
 .drawer{position:fixed;top:0;left:0;height:100dvh;width:min(430px,94vw);background:#fff;z-index:100;transform:translateX(-105%);transition:.25s;display:flex;flex-direction:column;box-shadow:8px 0 30px rgba(0,0,0,.18)}
@@ -191,7 +193,7 @@ body{font-family:"PingFang SC","Microsoft YaHei",Tahoma,Arial,sans-serif}
 
   <section class="b2b">
     <div><h2>为您的精品店和门店批发进货</h2><p>中国进口女装，从伊朗格什姆和达尔加汉批发；库存、颜色和批发下单请联系布鲁兹卡。</p></div>
-    <a class="btn light" href="tel:09152806568">电话咨询批发下单</a>
+    <a class="btn light" href="tel:+989152806568">电话咨询批发下单</a>
   </section>
 </main>
 
@@ -200,11 +202,11 @@ body{font-family:"PingFang SC","Microsoft YaHei",Tahoma,Arial,sans-serif}
     <div class="footer-grid">
       <div><h4>布鲁兹卡 | Bluzka IR</h4><p>中国进口女装批发 — 伊朗格什姆布鲁兹卡；仅限批发，发往伊朗全国。</p></div>
       <div><h4>地址</h4><p>伊朗格什姆市达尔加汉镇双海豚商业中心（Do Dolphin Commercial Complex）一楼，玫瑰巷8号，2256B号铺位<br><span dir="ltr">Qeshm, Dargahan, Do Dolphin Commercial Complex, 1st floor, Rose Lane 8, plaque 2256B</span></p></div>
-      <div><h4>下单联系</h4><a href="tel:09152806568">📞 09152806568</a><a href="tel:09169906514">📞 09169906514</a></div>
+      <div><h4>下单联系</h4><a class="contact-chip" href="tel:+989152806568">📞 +98 915 280 6568</a><br><a class="contact-chip" href="tel:+989169906514">📞 +98 916 990 6514</a></div>
       <div><h4>社交媒体</h4>
-        <a href="https://www.instagram.com/bluzka__ir">Instagram 布鲁兹卡 IR</a>
-        <a href="https://www.instagram.com/bluzka_qeshm">Instagram 布鲁兹卡格什姆</a>
-        <a href="https://t.me/bluzkaaa">Telegram 布鲁兹卡频道</a>
+        <a class="social-chip" href="https://www.instagram.com/bluzka__ir">Instagram 布鲁兹卡 IR</a>
+        <a class="social-chip" href="https://www.instagram.com/bluzka_qeshm">Instagram 布鲁兹卡格什姆</a>
+        <a class="social-chip" href="https://t.me/bluzkaaa">Telegram 布鲁兹卡频道</a>
       </div>
     </div>
     <div class="copy">本版本的订单和账户保存在您的浏览器中，在线支付尚未开通；批发下单请拨打以上电话。</div>
@@ -380,7 +382,7 @@ function openCheckout(){
   <div class="field"><label>城市</label><input id="ordCity" placeholder="目的地城市"></div>
   <div class="field"><label>完整地址</label><textarea id="ordAddress" rows="3" placeholder="街道、门牌号、单元"></textarea></div>
   <button class="btn" style="width:100%" onclick="submitOrder()">确认提交订单</button>
-  <p class="note" style="margin-top:12px">在线支付尚未开通；订单保存在本浏览器中。最终确认请联系布鲁兹卡：09152806568</p>`;
+  <p class="note" style="margin-top:12px">在线支付尚未开通；订单保存在本浏览器中。最终确认请联系布鲁兹卡：+98 915 280 6568</p>`;
  closeAll();document.getElementById('checkoutModal').classList.add('open');
 }
 function submitOrder(){
