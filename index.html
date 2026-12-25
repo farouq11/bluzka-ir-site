@@ -119,6 +119,7 @@ footer{background:#fffaf7;border-top:1px solid #f3d8de;margin-top:34px;padding:3
  .cat img{width:72px;height:72px}.cats{gap:13px}
 }
 </style>
+<script async crossorigin="anonymous" data-clerk-publishable-key="pk_test_dG9waWNhbC1tYWNhcXVlLTE2OTcuY2xlcmsuYWNjb3VudHMuZGV2JA" src="https://topical-macaque-1697.clerk.accounts.dev/npm/@clerk/clerk-js@5/dist/clerk.browser.js"></script>
 </head>
 <body>
 <div class="topbar">فروش فقط عمده 🌸 پخش پوشاک وارداتی از چین — بلوزکا قشم — رزق حلال و رضایت مشتری اولویت ماست 🌱</div>
@@ -128,7 +129,7 @@ footer{background:#fffaf7;border-top:1px solid #f3d8de;margin-top:34px;padding:3
     <label class="search">🔍<input id="q" type="search" placeholder="جست‌وجو در بلوزکا؛ مثلاً کاپشن، تاپ بافت، دورس…"></label>
     <div class="head-actions">
       <a class="account-btn" href="zh/" hreflang="zh-Hans">中文</a>
-      <button class="account-btn" onclick="openAccount()">👤 <span id="accountLabel">حساب من</span></button>
+      <button class="account-btn" onclick="openAccount()">👤 <span id="accountLabel">ورود / ثبت‌نام با ایمیل</span></button>
       <button class="cart-btn" onclick="openCart()">🛍️ سبد خرید<span class="cart-count" id="cc">۰</span></button>
     </div>
   </div>
@@ -197,7 +198,7 @@ footer{background:#fffaf7;border-top:1px solid #f3d8de;margin-top:34px;padding:3
         <a href="https://t.me/bluzkaaa">کانال تلگرام بلوزکا</a>
       </div>
     </div>
-    <div class="copy">سفارش و حساب کاربری این نسخه در مرورگر شما ذخیره می‌شود و پرداخت آنلاین فعال نیست؛ برای ثبت سفارش عمده با شماره‌های بالا تماس بگیرید.</div>
+    <div class="copy">حساب کاربری با کد ایمیلی ساخته می‌شود؛ سبد خرید و سفارش‌ها فعلاً در مرورگر شما ذخیره می‌شوند و پرداخت آنلاین فعال نیست. برای ثبت سفارش عمده با شماره‌های بالا تماس بگیرید.</div>
   </div>
 </footer>
 
@@ -233,7 +234,7 @@ const fa=n=>Number(n).toLocaleString('fa-IR');
 const money=n=>fa(n)+' ریال';
 let cat='همه';
 let cart=JSON.parse(localStorage.getItem('bluzka_cart')||'[]');
-let user=JSON.parse(localStorage.getItem('bluzka_user')||'null');
+let user=null;localStorage.removeItem('bluzka_user');
 let orders=JSON.parse(localStorage.getItem('bluzka_orders')||'[]');
 let sel={};
 const cats=['همه',...new Set(PRODUCTS.map(p=>p.cat))];
@@ -280,7 +281,7 @@ function render(){
  document.getElementById('count').textContent=fa(list.length)+' محصول · قیمت‌ها عمده و به ریال است';
  document.getElementById('offerGrid').innerHTML=PRODUCTS.filter(p=>p.offer||p.img).map(card).join('');
  document.getElementById('cc').textContent=fa(cart.reduce((s,i)=>s+i.qty,0));
- document.getElementById('accountLabel').textContent=user?user.name:'حساب من';
+ document.getElementById('accountLabel').textContent=user?(user.name||user.email):'ورود / ثبت‌نام با ایمیل';
 }
 function renderCatCircles(){
  const picks=[['تاپ بافت','assets/product-03.jpg'],['کاپشن','assets/product-32.jpg'],['دورس و هودی','assets/product-33.jpg'],['ست','assets/product-23.jpg'],['شلوار','assets/product-35.jpg']];
@@ -339,35 +340,58 @@ function closeAll(){
 function renderAccount(){
  const body=document.getElementById('accountBody');
  if(user){
-  body.innerHTML=`<div class="note">خوش آمدید، <b>${esc(user.name)}</b>${user.phone?`<br>شماره موبایل: ${esc(user.phone)}`:''}</div>
-  <div class="row"><span>سفارش‌های من</span><span>${fa(orders.length)} سفارش</span></div>
+  body.innerHTML=`<div class="note">خوش آمدید${user.name?`، <b>${esc(user.name)}</b>`:''}${user.email?`<br>ایمیل: <span dir="ltr">${esc(user.email)}</span>`:''}</div>
+  <div class="row"><span>سفارش‌های من در این مرورگر</span><span>${fa(orders.length)} سفارش</span></div>
   <div class="row"><span>سبد خرید</span><span>${fa(cart.reduce((s,i)=>s+i.qty,0))} کالا</span></div>
   <button class="btn soft" style="width:100%;margin:12px 0" onclick="closeAll();openCart()">مشاهده سبد خرید</button>
+  <button class="btn soft" style="width:100%;margin-bottom:12px" onclick="openProfile()">مدیریت حساب</button>
   <button class="btn" style="width:100%" onclick="logout()">خروج از حساب</button>`;
   return;
  }
- body.innerHTML=`
-  <div class="field"><label>نام و نام خانوادگی</label><input id="accName" placeholder="مثلاً سارا محمدی"></div>
-  <div class="field"><label>شماره موبایل</label><input id="accPhone" inputmode="tel" placeholder="09xxxxxxxxx"></div>
-  <button class="btn" style="width:100%" onclick="submitAccount()">ورود | ثبت‌نام</button>
-  <p class="note" style="margin-top:14px">حساب فعلاً فقط روی همین مرورگر ذخیره می‌شود و پرداخت آنلاین فعال نیست.</p>`;
+ body.innerHTML=clerkFailed
+  ?`<p class="note">ورود به حساب در حال حاضر در دسترس نیست؛ کمی بعد دوباره تلاش کنید. سبد خرید و سفارش‌ها در همین مرورگر باقی می‌مانند.</p>`
+  :`<p class="note">برای ورود یا ساخت حساب، ایمیلت را وارد کن تا کد تأیید برایت ارسال شود.</p>
+  <button class="btn" style="width:100%" onclick="closeAll();openAccount()">ورود / ثبت‌نام با ایمیل</button>
+  <p class="note" style="margin-top:14px">حساب کاربری واقعی است و با کد ایمیلی ساخته می‌شود؛ سبد خرید و سفارش‌ها فعلاً در همین مرورگر ذخیره می‌شوند و پرداخت آنلاین فعال نیست.</p>`;
 }
-function submitAccount(){
- const name=document.getElementById('accName').value.trim();
- const phone=document.getElementById('accPhone').value.trim();
- if(name.length<3){toast('نام را وارد کنید');return}
- if(phone&&!/^09\d{9}$/.test(phone)){toast('شماره موبایل را درست وارد کنید');return}
- user={name,phone};localStorage.setItem('bluzka_user',JSON.stringify(user));
- render();renderAccount();toast('وارد حساب کاربری شدید 🌸');
+
+let clerkReady=false,clerkFailed=false;
+function syncClerkUser(){
+ const cu=(window.Clerk&&Clerk.user)||null;
+ user=cu?{name:cu.firstName||cu.fullName||'',email:(cu.primaryEmailAddress&&cu.primaryEmailAddress.emailAddress)||''}:null;
+ render();
+ if(document.getElementById('accountModal').classList.contains('open'))renderAccount();
 }
-function logout(){user=null;localStorage.removeItem('bluzka_user');render();renderAccount();toast('از حساب خارج شدید')}
-function openAccount(){renderAccount();document.getElementById('accountModal').classList.add('open')}
+async function initClerk(){
+ try{
+  for(let i=0;i<100&&!window.Clerk;i++)await new Promise(r=>setTimeout(r,100));
+  if(!window.Clerk)throw new Error('clerk script not loaded');
+  await Clerk.load();
+  clerkReady=true;
+  Clerk.addListener(syncClerkUser);
+  syncClerkUser();
+ }catch(e){clerkFailed=true;console.warn('Clerk unavailable',e)}
+}
+function openAccount(){
+ if(clerkReady&&window.Clerk){
+  if(Clerk.user){renderAccount();document.getElementById('accountModal').classList.add('open')}
+  else Clerk.openSignIn();
+  return;
+ }
+ renderAccount();document.getElementById('accountModal').classList.add('open');
+ if(clerkFailed)toast('ورود به حساب در حال حاضر در دسترس نیست؛ کمی بعد دوباره تلاش کنید');
+}
+async function logout(){
+ try{if(clerkReady&&window.Clerk)await Clerk.signOut()}catch(e){}
+ user=null;render();renderAccount();toast('از حساب خارج شدید');
+}
+function openProfile(){closeAll();if(clerkReady&&window.Clerk&&Clerk.user)Clerk.openUserProfile()}
 function openCheckout(){
  if(!cart.length){toast('سبد خرید خالی است');return}
  if(!user){closeAll();openAccount();toast('برای ثبت سفارش اول وارد حساب شوید');return}
  document.getElementById('checkoutBody').innerHTML=`
-  <div class="row"><span>خریدار</span><span>${esc(user.name)}</span></div>
-  ${user.phone?`<div class="row"><span>موبایل</span><span>${esc(user.phone)}</span></div>`:''}
+  <div class="row"><span>خریدار</span><span>${esc(user.name||user.email)}</span></div>
+  ${user.email?`<div class="row"><span>ایمیل</span><span dir="ltr">${esc(user.email)}</span></div>`:''}
   <div class="row total"><span>مبلغ سفارش</span><span>${money(cartTotal())}</span></div>
   <div class="field"><label>شهر</label><input id="ordCity" placeholder="شهر مقصد"></div>
   <div class="field"><label>نشانی کامل</label><textarea id="ordAddress" rows="3" placeholder="خیابان، پلاک، واحد"></textarea></div>
@@ -395,7 +419,7 @@ document.getElementById('q').addEventListener('input',render);
 document.getElementById('sortSelect').addEventListener('change',render);
 document.querySelectorAll('.modal').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)closeAll()}));
 addEventListener('scroll',()=>{document.getElementById('siteHeader').classList.toggle('compact',scrollY>90)},{passive:true});
-renderCatCircles();render();renderCart();tickTimer();setInterval(tickTimer,1000);
+renderCatCircles();render();renderCart();initClerk();tickTimer();setInterval(tickTimer,1000);
 </script>
 </body>
 </html>
